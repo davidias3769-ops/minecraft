@@ -1,209 +1,1458 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Gerador Minecraft – Resource Pack & Datapack</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeafTeam Studio PRO</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<!-- IA REMOVE BACKGROUND -->
+<script type="module">
+  import { removeBackground } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm";
+  window.removeBackground = removeBackground;
+</script>
+
 <style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --green: #22c55e;
+  --blue: #4facfe;
+  --red: #ef4444;
+  --bg-deep: #020617;
+  --bg-mid: #0b0f14;
+  --bg-card: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.08);
+  --text: #e6edf3;
+  --text-dim: rgba(230,237,243,0.55);
+  --sidebar-w: 240px;
+  --radius: 16px;
+  --shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+
 body {
-  font-family: Arial, sans-serif;
-  background: #ffffff;
-  color: #000000;
-  padding: 20px;
-  max-width: 520px;
-  margin: 0 auto;
+  font-family: 'Space Grotesk', sans-serif;
+  background: radial-gradient(ellipse at top left, #0f1f3a 0%, #020617 60%);
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
 }
-h1 { font-size: 22px; margin-bottom: 10px; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app { display: flex; min-height: 100vh; }
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-mid);
+  padding: 28px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 24px;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  display: block;
+  background: none;
+  -webkit-text-fill-color: var(--text-dim);
+  margin-top: 2px;
+  letter-spacing: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .2s;
+  opacity: .65;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav-item:hover { opacity: 1; background: rgba(255,255,255,0.05); }
+.nav-item.active { opacity: 1; background: rgba(79,172,254,0.1); color: var(--blue); }
+
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-footer {
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main { flex: 1; padding: 30px; max-width: calc(100vw - var(--sidebar-w)); overflow-y: auto; }
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  letter-spacing: -0.5px;
+}
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+.progress-wrap { margin-bottom: 24px; }
+.progress-label { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress { height: 4px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+.bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width .4s ease; border-radius: 999px; }
+
+/* ============================================================
+   CARD
+   ============================================================ */
 .card {
-  background: #e0e0e0;
-  border-radius: 8px;
-  padding: 14px;
-  margin-bottom: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 24px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  transition: transform .25s, box-shadow .25s;
+  box-shadow: var(--shadow);
 }
-label { font-weight: bold; margin-top: 10px; display: block; }
-input, select, textarea, button {
+.card:hover { transform: translateY(-3px); box-shadow: 0 16px 60px rgba(0,0,0,0.7); }
+
+.card h2 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card h2::before { content: ''; display: block; width: 3px; height: 14px; background: linear-gradient(180deg, var(--green), var(--blue)); border-radius: 2px; }
+
+/* ============================================================
+   UPLOAD ZONE
+   ============================================================ */
+.upload {
+  border: 2px dashed rgba(255,255,255,0.12);
+  padding: 48px 24px;
+  text-align: center;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all .3s;
+  background: rgba(255,255,255,0.015);
+}
+.upload:hover { border-color: var(--blue); background: rgba(79,172,254,0.06); box-shadow: 0 0 30px rgba(79,172,254,0.15); }
+.upload-icon { font-size: 32px; margin-bottom: 10px; opacity: .5; }
+.upload p { color: var(--text-dim); font-size: 14px; }
+.upload p strong { color: var(--text); }
+
+/* FILE INPUTS STYLED */
+.file-row { display: flex; gap: 10px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+.file-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: .2s;
+  white-space: nowrap;
+}
+.file-label:hover { border-color: var(--blue); color: var(--blue); }
+.file-label span { opacity: .5; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+
+/* ============================================================
+   GALLERY GRID
+   ============================================================ */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+
+.item {
+  background: rgba(255,255,255,0.03);
+  border-radius: 14px;
+  padding: 12px;
+  transition: transform .25s, box-shadow .25s;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 0 30px rgba(79,172,254,0.25); border-color: rgba(79,172,254,0.3); }
+
+.item img { width: 100%; border-radius: 8px; image-rendering: pixelated; aspect-ratio: 1; object-fit: cover; background: #000; }
+
+.item select {
   width: 100%;
-  margin-top: 6px;
-  padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #aaa;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  color: var(--text);
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  appearance: none;
+  outline: none;
 }
-button { background: #cfcfcf; cursor: pointer; font-weight: bold; }
-.item { border: 1px solid #999; padding: 12px; margin-top: 12px; border-radius: 6px; }
-.small { font-size: 12px; opacity: 0.8; }
+
+.color-box {
+  height: 6px;
+  border-radius: 4px;
+  transition: background .3s;
+}
+
+.item-actions { display: flex; gap: 6px; }
+.item-actions button { flex: 1; padding: 7px; font-size: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: .2s; }
+
+.btn-edit { background: rgba(79,172,254,0.15); color: var(--blue); border: 1px solid rgba(79,172,254,0.3) !important; }
+.btn-edit:hover { background: rgba(79,172,254,0.3); }
+.btn-remove { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2) !important; }
+.btn-remove:hover { background: rgba(239,68,68,0.25); }
+
+/* ============================================================
+   CONFIG FORM
+   ============================================================ */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+
+input[type="text"], input[type="file"], select.config-select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Space Grotesk', sans-serif;
+  outline: none;
+  transition: border .2s;
+}
+input[type="text"]:focus, select.config-select:focus { border-color: rgba(79,172,254,0.5); }
+select.config-select { appearance: none; cursor: pointer; }
+
+.pack-icon-preview { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; image-rendering: pixelated; background: #000; border: 1px solid var(--border); display: none; margin-top: 8px; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+button { padding: 10px 18px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; font-family: 'Space Grotesk', sans-serif; transition: .2s; font-size: 14px; }
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  color: white;
+  width: 100%;
+  padding: 14px;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 24px rgba(79,172,254,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(79,172,254,0.5); }
+.btn-primary:active { transform: scale(.98); }
+
+/* ============================================================
+   MODAL / EDITOR
+   ============================================================ */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 999;
+  backdrop-filter: blur(4px);
+  gap: 12px;
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.canvas-wrap { position: relative; }
+
+canvas#canvas {
+  background: #111;
+  border-radius: 14px;
+  display: block;
+  border: 1px solid var(--border);
+  cursor: crosshair;
+}
+
+/* Linha guia de crop INVISÍVEL (cor transparente — crop ainda funciona internamente) */
+.canvas-overlay {
+  position: absolute;
+  top: 72px; left: 72px;
+  width: 256px; height: 256px;
+  border: 2px dashed rgba(255,255,255,0.0); /* invisível */
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 500px;
+  width: 100%;
+}
+
+.toolbar button {
+  flex: 1;
+  min-width: 120px;
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.btn-confirm { background: linear-gradient(90deg, var(--green), var(--blue)); color: white; }
+.btn-confirm:hover { opacity: .9; }
+
+.btn-tool { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border); }
+.btn-tool:hover { background: rgba(255,255,255,0.12); }
+
+.btn-cancel { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+.btn-cancel:hover { background: rgba(239,68,68,0.25); }
+
+.color-row { display: flex; gap: 8px; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.color-row label { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+.color-row input[type="color"] { width: 36px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; }
+
+/* ============================================================
+   TRANSFORM CONTROLS PANEL
+   ============================================================ */
+.transform-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  max-width: 500px;
+  width: 100%;
+}
+
+.transform-panel-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 2px;
+}
+
+.fit-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-fit {
+  flex: 1;
+  min-width: 80px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  cursor: pointer;
+  transition: .18s;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.3px;
+}
+.btn-fit:hover { background: rgba(79,172,254,0.15); border-color: rgba(79,172,254,0.4); color: var(--blue); }
+.btn-fit.active { background: rgba(79,172,254,0.2); border-color: var(--blue); color: var(--blue); }
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-row label {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-dim);
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.slider-row input[type="range"] {
+  flex: 1;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255,255,255,0.1);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(79,172,254,0.6);
+}
+
+.slider-val {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--blue);
+  width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.divider-v { width: 1px; background: var(--border); align-self: stretch; }
+
+/* AI loading indicator */
+.ai-loading {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+.ai-loading.visible { display: flex; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid rgba(255,255,255,0.1);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-loading p { font-size: 13px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+.toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 2000; }
+.toast {
+  background: #1a1f2e;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideIn .3s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.toast.success { border-color: rgba(34,197,94,0.4); }
+.toast.error { border-color: rgba(239,68,68,0.4); }
+@keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 </style>
 </head>
+
 <body>
 
-<h1>Gerador Minecraft</h1>
-
-<div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
-  <button onclick="setPage('resource')" style="flex:1">Resource Pack</button>
-  <button onclick="setPage('datapack')" style="flex:1">Datapack</button>
-  <select id="savedProjects" onchange="loadProject()" style="flex:1; background:transparent; border:none; border-bottom:1px solid #aaa; border-radius:0; padding:6px;">
-    <option value="">Projetos salvos</option>
-  </select>
+<!-- AI LOADING OVERLAY -->
+<div class="ai-loading" id="aiLoading">
+  <div class="spinner"></div>
+  <p>Processando com IA...</p>
 </div>
 
-<div class="card" id="pageTitle"></div>
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
 
-<div class="card">
-  <label>Projetos salvos</label>
-  <select id="savedProjects" onchange="loadProject()"></select>
-  <button onclick="newProject()">Novo projeto</button>
+<div class="app">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <div class="sidebar">
+    <div class="logo">
+      LeafTeam PRO
+      <span>STUDIO v2.0</span>
+    </div>
+
+    <div class="nav-item active" onclick="scrollTo('upload')">
+      <span class="nav-icon">📁</span> Upload
+    </div>
+    <div class="nav-item" onclick="scrollTo('textures')">
+      <span class="nav-icon">🧩</span> Texturas
+    </div>
+    <div class="nav-item" onclick="scrollTo('config')">
+      <span class="nav-icon">⚙️</span> Configuração
+    </div>
+    <div class="nav-item" onclick="scrollTo('export')">
+      <span class="nav-icon">📦</span> Exportar
+    </div>
+
+    <div class="sidebar-footer">
+      LeafTeam Studio PRO<br>
+      Minecraft Resource Pack Builder
+    </div>
+  </div>
+
+  <!-- ==================== MAIN ==================== -->
+  <div class="main">
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressLabel">Pronto</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+    </div>
+
+    <!-- UPLOAD CARD -->
+    <div class="card" id="upload">
+      <h2>Upload / Importar</h2>
+
+      <div class="upload" id="drop">
+        <div class="upload-icon">🖼️</div>
+        <p><strong>Arraste imagens aqui</strong></p>
+        <p>ou clique para selecionar arquivos PNG/JPG</p>
+      </div>
+
+      <!-- Hidden file inputs -->
+      <input type="file" id="file" hidden multiple accept="image/*">
+      <input type="file" id="importZip" hidden accept=".zip">
+
+      <div class="file-row">
+        <label class="file-label" for="file">
+          📂 Selecionar Imagens <span>.png .jpg .webp</span>
+        </label>
+        <label class="file-label" for="importZip">
+          📦 Importar ZIP <span>resource pack</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- TEXTURES GALLERY CARD -->
+    <div class="card" id="textures">
+      <h2>Texturas (<span id="textureCount">0</span>)</h2>
+      <div id="gallery" class="grid">
+        <p style="color:var(--text-dim); font-size:13px; padding:10px 0;">Nenhuma textura adicionada ainda.</p>
+      </div>
+    </div>
+
+    <!-- CONFIG CARD -->
+    <div class="card" id="config">
+      <h2>Configuração do Pack</h2>
+
+      <div class="form-group">
+        <label>NOME DO PACK</label>
+        <input type="text" id="packName" placeholder="Meu Resource Pack Incrível">
+      </div>
+
+      <div class="form-group">
+        <label>DESCRIÇÃO</label>
+        <input type="text" id="packDesc" placeholder="Pack criado com LeafTeam Studio PRO">
+      </div>
+
+      <div class="form-group">
+        <label>VERSÃO DO MINECRAFT (pack_format)</label>
+        <select id="version" class="config-select">
+          <option value="18">1.20.5+ (format 18)</option>
+          <option value="15" selected>1.20 - 1.20.4 (format 15)</option>
+          <option value="13">1.19.4 (format 13)</option>
+          <option value="9">1.19 - 1.19.3 (format 9)</option>
+          <option value="8">1.18 - 1.18.2 (format 8)</option>
+          <option value="7">1.17 - 1.17.1 (format 7)</option>
+          <option value="6">1.16 - 1.16.5 (format 6)</option>
+          <option value="4">1.15 - 1.15.2 (format 4)</option>
+          <option value="3">1.12 - 1.14.4 (format 3)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>ÍCONE DO PACK (pack.png)</label>
+        <label class="file-label" for="packIcon" style="display:inline-flex;margin:0;">
+          🖼️ Selecionar ícone <span>64×64 recomendado</span>
+        </label>
+        <input type="file" id="packIcon" hidden accept="image/*">
+        <img id="packIconPreview" class="pack-icon-preview" alt="Pack icon preview">
+      </div>
+    </div>
+
+    <!-- EXPORT CARD -->
+    <div class="card" id="export">
+      <h2>Exportar Resource Pack</h2>
+      <button class="btn-primary" onclick="generatePack()">
+        📦 GERAR RESOURCE PACK (.ZIP)
+      </button>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ==================== MODAL EDITOR ==================== -->
+<div class="modal" id="modal">
+  <div class="modal-title">Editor de Textura</div>
+
+  <div class="canvas-wrap">
+    <canvas id="canvas" width="400" height="400"></canvas>
+    <div class="canvas-overlay"></div>
+  </div>
+
+  <!-- TRANSFORM CONTROLS -->
+  <div class="transform-panel">
+    <div class="transform-panel-title">Ajuste de Proporção</div>
+
+    <div class="fit-buttons">
+      <button class="btn-fit" onclick="fitImage()" title="Cabe dentro do 256×256 mantendo proporção">⬛ Encaixar</button>
+      <button class="btn-fit" onclick="fillImage()" title="Preenche todo o 256×256 cortando o excesso">⬜ Preencher</button>
+      <button class="btn-fit" onclick="stretchImage()" title="Força 256×256 sem manter proporção">↔️ Esticar</button>
+      <button class="btn-fit" onclick="centerImage()" title="Centraliza sem alterar zoom">✛ Centralizar</button>
+      <button class="btn-fit" onclick="resetTransform()" title="Volta zoom e escala ao padrão">⟳ Resetar</button>
+    </div>
+
+    <div class="slider-row">
+      <label>ScaleX</label>
+      <input type="range" id="sliderX" min="10" max="300" value="100"
+             oninput="onSliderX(this.value)">
+      <span class="slider-val" id="valX">1.00</span>
+    </div>
+
+    <div class="slider-row">
+      <label>ScaleY</label>
+      <input type="range" id="sliderY" min="10" max="300" value="100"
+             oninput="onSliderY(this.value)">
+      <span class="slider-val" id="valY">1.00</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-confirm" onclick="confirmCrop()">✅ Confirmar</button>
+    <button class="btn-tool" onclick="aiRemoveBg()">🤖 Remover Fundo IA</button>
+    <button class="btn-tool" onclick="enhanceQuality()" title="Upscale 4× e downscale para máxima nitidez">✨ Melhorar</button>
+    <div class="color-row">
+      <label>Fundo:</label>
+      <input type="color" id="bgColor" value="#ffffff">
+      <button class="btn-tool" style="min-width:auto;padding:8px 12px;font-size:12px;" onclick="applyBg()">Aplicar</button>
+    </div>
+    <div class="color-row" style="gap:6px;">
+      <input type="checkbox" id="toggleGuide" checked style="width:auto;margin:0;cursor:pointer;accent-color:var(--green);">
+      <label for="toggleGuide" style="font-size:12px;cursor:pointer;white-space:nowrap;">Guia</label>
+    </div>
+    <button class="btn-tool" onclick="resetImage()">↩️ Resetar</button>
+    <button class="btn-cancel" onclick="closeModal()">✕ Cancelar</button>
+  </div>
 </div>
 
-<div class="card">
-  <label>Nome do projeto</label>
-  <input id="projectName" placeholder="Meu pack" />
-
-  <label>Descrição</label>
-  <textarea id="projectDesc"></textarea>
-</div>
-
-<div class="card">
-  <h3>Itens / Blocos</h3>
-  <div id="items"></div>
-  <button onclick="addItem()">Adicionar</button>
-</div>
-
-<button onclick="exportPack()">Exportar</button>
-
+<!-- ==================== JAVASCRIPT ==================== -->
 <script>
-const terracotaAndTiles = [
-  "minecraft:white_terracotta","minecraft:orange_terracotta","minecraft:magenta_terracotta",
-  "minecraft:light_blue_terracotta","minecraft:yellow_terracotta","minecraft:lime_terracotta",
-  "minecraft:pink_terracotta","minecraft:gray_terracotta","minecraft:light_gray_terracotta",
-  "minecraft:cyan_terracotta","minecraft:purple_terracotta","minecraft:blue_terracotta",
-  "minecraft:brown_terracotta","minecraft:green_terracotta","minecraft:red_terracotta",
-  "minecraft:black_terracotta",
-  "minecraft:terracotta","minecraft:bricks","minecraft:stone_bricks",
-  "minecraft:deepslate_tiles","minecraft:quartz_bricks"
+/* ============================================================
+   GLOBALS
+   ============================================================ */
+const fileInput   = document.getElementById('file');
+const drop        = document.getElementById('drop');
+const gallery     = document.getElementById('gallery');
+const bar         = document.getElementById('bar');
+const importZip   = document.getElementById('importZip');
+const modal       = document.getElementById('modal');
+const packIconInp = document.getElementById('packIcon');
+const packIconPrv = document.getElementById('packIconPreview');
+const aiLoading   = document.getElementById('aiLoading');
+
+let textures = [];          // Array of { src, select } objects
+let packIconBase64 = null;  // Base64 of pack.png icon
+
+/* ============================================================
+   BLOCK LIST — Valid Minecraft terracotta blocks (33 total).
+   Alphabetically sorted. No "stained", no typos.
+   ============================================================ */
+const blocks = [
+  "black_glazed_terracotta",      "black_terracotta",
+  "blue_glazed_terracotta",       "blue_terracotta",
+  "brown_glazed_terracotta",      "brown_terracotta",
+  "cyan_glazed_terracotta",       "cyan_terracotta",
+  "gray_glazed_terracotta",       "gray_terracotta",
+  "green_glazed_terracotta",      "green_terracotta",
+  "light_blue_glazed_terracotta", "light_blue_terracotta",
+  "light_gray_glazed_terracotta", "light_gray_terracotta",
+  "lime_glazed_terracotta",       "lime_terracotta",
+  "magenta_glazed_terracotta",    "magenta_terracotta",
+  "orange_glazed_terracotta",     "orange_terracotta",
+  "pink_glazed_terracotta",       "pink_terracotta",
+  "purple_glazed_terracotta",     "purple_terracotta",
+  "red_glazed_terracotta",        "red_terracotta",
+  "terracotta",
+  "white_glazed_terracotta",      "white_terracotta",
+  "yellow_glazed_terracotta",     "yellow_terracotta",
 ];
 
-let currentId = null;
-let currentPage = 'resource';
+/* ============================================================
+   COLOR MAP — Maps terracotta names to preview colors
+   ============================================================ */
+const colorMap = {
+  terracotta:   "#9a5a3a",
+  white:        "#d1b8a1",
+  orange:       "#c96c3f",
+  magenta:      "#b24cd8",
+  light_blue:   "#6aaed6",
+  yellow:       "#e5c94c",
+  lime:         "#7be53f",
+  pink:         "#e58aa5",
+  gray:         "#777067",
+  light_gray:   "#9d9d97",
+  cyan:         "#4e8f8f",
+  purple:       "#7c4399",
+  blue:         "#445fa0",
+  brown:        "#7a5236",
+  green:        "#4a6741",
+  red:          "#8f3d35",
+  black:        "#2a1f1b",
+};
 
-function setPage(page) {
-  currentPage = page;
-  document.getElementById('mode').value = page;
-  document.getElementById('items').innerHTML = '';
-  document.getElementById('pageTitle').innerHTML = page === 'resource'
-    ? '<strong>Modo Resource Pack</strong><br><span class="small">Substituição de terracotas e azulejos</span>'
-    : '<strong>Modo Datapack</strong><br><span class="small">Blocos customizados infinitos</span>';
-  saveProject();
-}
-
-function addItem() {
-  const mode = document.getElementById('mode').value;
-  const div = document.createElement('div');
-  div.className = 'item';
-
-  if (mode === 'resource') {
-    div.innerHTML = `
-      <label>Nome no jogo (PT-BR)</label>
-      <input class="itemName" />
-
-      <label>Substituir bloco</label>
-      <select class="target">
-        ${terracotaAndTiles.map(v => `<option>${v}</option>`).join('')}
-      </select>
-
-      <label>Nome da textura</label>
-      <input class="texName" />
-
-      <label>Textura PNG (256x256)</label>
-      <input type="file" class="image" accept="image/png" />
-    `;
-  } else {
-    div.innerHTML = `
-      <label>Nome do bloco customizado</label>
-      <input class="itemName" />
-
-      <label>ID interno (ex: azulejo_moderno)</label>
-      <input class="texName" />
-
-      <label>Textura PNG (256x256)</label>
-      <input type="file" class="image" accept="image/png" />
-
-      <p class="small">Esse bloco será um bloco customizado via datapack (entidade + modelo)</p>
-    `;
+function getColor(name) {
+  for (const [key, val] of Object.entries(colorMap)) {
+    if (name === 'terracotta' && key === 'terracotta') return val;
+    if (name.startsWith(key + '_')) return val;
   }
-
-  document.getElementById('items').appendChild(div);
-  saveProject();
+  return "#888";
 }
 
-function saveProject() {
-  const data = collectData();
-  if (!currentId) currentId = Date.now().toString();
-  localStorage.setItem('project_' + currentId, JSON.stringify(data));
-  refreshProjects();
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+function showToast(msg, type = 'success') {
+  const tc = document.getElementById('toastContainer');
+  const t  = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${msg}</span>`;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
 }
 
-function loadProject() {
-  const id = document.getElementById('savedProjects').value;
-  if (!id) return;
-  currentId = id;
-  const data = JSON.parse(localStorage.getItem('project_' + id));
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+function updateProgress(val, label = '') {
+  bar.style.width = val + '%';
+  document.getElementById('progressPct').textContent = val + '%';
+  if (label) document.getElementById('progressLabel').textContent = label;
+}
 
-  document.getElementById('mode').value = data.mode;
-  document.getElementById('projectName').value = data.name;
-  document.getElementById('projectDesc').value = data.desc;
-  document.getElementById('items').innerHTML = '';
+/* ============================================================
+   SIDEBAR NAV
+   ============================================================ */
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
 
-  data.items.forEach(i => {
-    addItem();
-    const el = document.querySelectorAll('.item');
-    const last = el[el.length - 1];
-    last.querySelector('.itemName').value = i.name;
-    last.querySelector('.texName').value = i.tex;
-    if (i.target && last.querySelector('.target')) last.querySelector('.target').value = i.target;
+/* ============================================================
+   UPLOAD / DROP
+   ============================================================ */
+drop.onclick  = () => fileInput.click();
+drop.ondragover = e => { e.preventDefault(); drop.style.borderColor = 'var(--blue)'; };
+drop.ondragleave = () => { drop.style.borderColor = ''; };
+drop.ondrop   = e => {
+  e.preventDefault();
+  drop.style.borderColor = '';
+  handleFiles(e.dataTransfer.files);
+};
+fileInput.onchange = e => handleFiles(e.target.files);
+
+function handleFiles(files) {
+  if (!files.length) return;
+  const total = files.length;
+  let loaded = 0;
+  updateProgress(0, `Carregando 0 / ${total}...`);
+  [...files].forEach(f => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        loaded++;
+        const pct = Math.round((loaded / total) * 100);
+        updateProgress(pct, `Carregando ${loaded} / ${total}...`);
+        if (loaded === total) updateProgress(100, `${total} imagem(ns) pronta(s)`);
+        openEditor(img);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(f);
   });
 }
 
-function newProject() {
-  currentId = null;
-  document.getElementById('items').innerHTML = '';
-  document.getElementById('projectName').value = '';
-  document.getElementById('projectDesc').value = '';
-}
-
-function refreshProjects() {
-  const sel = document.getElementById('savedProjects');
-  sel.innerHTML = '<option value="">— selecionar —</option>';
-  Object.keys(localStorage)
-    .filter(k => k.startsWith('project_'))
-    .forEach(k => {
-      const data = JSON.parse(localStorage.getItem(k));
-      const opt = document.createElement('option');
-      opt.value = k.replace('project_', '');
-      opt.textContent = data.name || '(sem nome)';
-      sel.appendChild(opt);
-    });
-}
-
-function collectData() {
-  return {
-    mode: document.getElementById('mode').value,
-    name: document.getElementById('projectName').value,
-    desc: document.getElementById('projectDesc').value,
-    items: [...document.querySelectorAll('.item')].map(el => ({
-      name: el.querySelector('.itemName')?.value,
-      tex: el.querySelector('.texName')?.value,
-      target: el.querySelector('.target')?.value || null
-    }))
+/* ============================================================
+   PACK ICON
+   ============================================================ */
+packIconInp.onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    packIconBase64 = ev.target.result.split(',')[1];
+    packIconPrv.src = ev.target.result;
+    packIconPrv.style.display = 'block';
+    showToast('Ícone do pack definido!');
   };
+  reader.readAsDataURL(f);
+};
+
+/* ============================================================
+   IMPORT ZIP
+   ============================================================ */
+importZip.onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  updateProgress(0, 'Importando ZIP...');
+  try {
+    const zip = await JSZip.loadAsync(file);
+    // Collect matching entries first so we know the total
+    const entries = [];
+    zip.forEach((path, zipEntry) => {
+      const lower = path.toLowerCase();
+      if (lower.endsWith('.png') && lower.includes('terracotta')) {
+        entries.push({ path, zipEntry });
+      }
+    });
+    if (!entries.length) {
+      showToast('Nenhuma textura de terracota encontrada no ZIP.', 'error');
+      updateProgress(0, 'Pronto');
+      return;
+    }
+    let done = 0;
+    const total = entries.length;
+    await Promise.all(entries.map(({ path, zipEntry }) =>
+      zipEntry.async('base64').then(data => {
+        addTextureFromSrc('data:image/png;base64,' + data, path);
+        done++;
+        updateProgress(Math.round((done / total) * 100), `Importando ${done} / ${total}...`);
+      })
+    ));
+    updateProgress(100, `${total} textura(s) importadas`);
+    showToast(`${total} textura(s) de terracota importadas do ZIP!`);
+  } catch (err) {
+    console.error(err);
+    showToast('Erro ao importar ZIP', 'error');
+  }
+  e.target.value = '';
+};
+
+/* Guess block name from file path */
+function guessBlockName(path) {
+  const filename = path.split('/').pop().replace('.png', '');
+  return blocks.includes(filename) ? filename : blocks[0];
 }
 
-function exportPack() {
-  alert('Exportação completa (ZIP) é o próximo passo. Estrutura de projetos e edição pronta.');
+/* ============================================================
+   EDITOR — Canvas & Context (permanent references, never replaced)
+   ============================================================ */
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+
+/* ============================================================
+   EDITOR — Centralised State Object
+   All editor functions read/write ONLY through `es`.
+   ============================================================ */
+const es = {
+  img:             null,   // current working HTMLImageElement
+  originalURL:     null,   // data-URL of the image when the editor first opened
+  zoom:            1,
+  offX:            0,
+  offY:            0,
+  scaleX:          1,
+  scaleY:          1,
+  dragging:        false,
+  lastX:           0,
+  lastY:           0,
+  backgroundColor: null,   // colour set by applyBg(); null = transparent
+};
+
+/* ============================================================
+   EDITOR — setupCanvasEvents
+   Single source of truth for all canvas interactions.
+   Called once at startup and never again — uses `es` state,
+   so it always works regardless of how many times the image
+   or transforms are changed.
+   ============================================================ */
+function setupCanvasEvents() {
+  // Remove any stale onX assignments that could conflict
+  canvas.onmousedown  = null;
+  canvas.onmouseup    = null;
+  canvas.onmouseleave = null;
+  canvas.onmousemove  = null;
+  canvas.onwheel      = null;
+
+  canvas.addEventListener('mousedown', e => {
+    es.dragging = true;
+    es.lastX = e.offsetX;
+    es.lastY = e.offsetY;
+    console.log('[canvas] mousedown — drag start');
+  });
+
+  canvas.addEventListener('mouseup', () => {
+    es.dragging = false;
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    es.dragging = false;
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    if (!es.dragging) return;
+    es.offX += e.offsetX - es.lastX;
+    es.offY += e.offsetY - es.lastY;
+    es.lastX = e.offsetX;
+    es.lastY = e.offsetY;
+    drawCanvas();
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    es.zoom += e.deltaY * -0.001;
+    es.zoom = Math.max(0.3, Math.min(5, es.zoom));
+    drawCanvas();
+  }, { passive: false });
+
+  console.log('[editor] Canvas events registered');
 }
 
-refreshProjects();
-</script>
+// Register once at startup — persists for the entire session
+setupCanvasEvents();
 
-</body>
-</html>
+// Wire guide toggle → immediate redraw
+document.getElementById('toggleGuide').addEventListener('change', () => drawCanvas());
 
+/* ============================================================
+   EDITOR — enhanceQuality
+   Super-resolution trick: upscale 4× on an offscreen canvas,
+   then downscale back to native size. The extra sampling pass
+   sharpens edges and recovers detail lost in earlier resizing.
+   ============================================================ */
+async function enhanceQuality() {
+  if (!es.img) return;
+  aiLoading.classList.add('visible');
+  try {
+    // Work at native image resolution
+    const natW = es.img.naturalWidth  || es.img.width  || 256;
+    const natH = es.img.naturalHeight || es.img.height || 256;
+
+    // 1) Upscale 4× (more pixels = richer detail for the downsample)
+    const SCALE = 4;
+    const bigW = natW * SCALE;
+    const bigH = natH * SCALE;
+    const big  = document.createElement('canvas');
+    big.width  = bigW;
+    big.height = bigH;
+    const bigCtx = big.getContext('2d');
+    bigCtx.imageSmoothingEnabled = true;
+    bigCtx.imageSmoothingQuality = 'high';
+    bigCtx.drawImage(es.img, 0, 0, bigW, bigH);
+
+    // 2) Downscale back to native — browser's bilinear filter at high quality
+    //    produces better sharpness than direct native draw
+    const out  = document.createElement('canvas');
+    out.width  = natW;
+    out.height = natH;
+    const outCtx = out.getContext('2d');
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = 'high';
+    outCtx.drawImage(big, 0, 0, natW, natH);
+
+    // 3) Bake result into a new Image for the draw pipeline
+    const enhanced = new Image();
+    await new Promise((resolve, reject) => {
+      enhanced.onload  = resolve;
+      enhanced.onerror = reject;
+      enhanced.src = out.toDataURL('image/png');
+    });
+
+    es.img = enhanced;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    drawCanvas();
+    console.log(`[editor] enhanceQuality — ${natW}×${natH} → ${bigW}×${bigH} → ${natW}×${natH}`);
+    showToast('Qualidade melhorada!');
+  } catch (err) {
+    console.error('[editor] enhanceQuality error:', err);
+    showToast('Erro ao melhorar qualidade', 'error');
+  } finally {
+    aiLoading.classList.remove('visible');
+  }
+}
+
+/* ============================================================
+   EDITOR — drawScene  (image + background only, NO overlay)
+   Called by confirmCrop and applyBg to get a clean frame.
+   ============================================================ */
+function drawScene() {
+  ctx.clearRect(0, 0, 400, 400);
+  if (!es.img) return;
+  // Fill background colour first (if one has been set)
+  if (es.backgroundColor) {
+    ctx.fillStyle = es.backgroundColor;
+    ctx.fillRect(0, 0, 400, 400);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  const w = 256 * es.zoom * es.scaleX;
+  const h = 256 * es.zoom * es.scaleY;
+  ctx.drawImage(es.img, (400 - w) / 2 + es.offX, (400 - h) / 2 + es.offY, w, h);
+}
+
+/* ============================================================
+   EDITOR — drawOverlay  (guide border only, visual-only)
+   ============================================================ */
+function drawOverlay() {
+  const guideEl = document.getElementById('toggleGuide');
+  if (!guideEl || !guideEl.checked) return;
+  const gx = (400 - 256) / 2; // 72
+  const gy = (400 - 256) / 2; // 72
+  ctx.save();
+  ctx.strokeStyle = 'rgba(0, 255, 120, 0.75)';
+  ctx.lineWidth   = 1;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(gx + 0.5, gy + 0.5, 256, 256);
+  // Corner accent marks
+  const tick = 8;
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(0, 255, 120, 1)';
+  ctx.lineWidth = 2;
+  [[gx, gy], [gx+256, gy], [gx, gy+256], [gx+256, gy+256]].forEach(([cx, cy]) => {
+    const sx = cx === gx ? 1 : -1;
+    const sy = cy === gy ? 1 : -1;
+    ctx.beginPath();
+    ctx.moveTo(cx + sx * tick, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + sy * tick);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+/* ============================================================
+   EDITOR — drawCanvas  (scene + overlay — display only)
+   Always reads from `es` — never relies on outer variables.
+   ============================================================ */
+function drawCanvas() {
+  drawScene();
+  drawOverlay();
+}
+
+/* ============================================================
+   EDITOR — openEditor
+   Initialises state for a new image and opens the modal.
+   ============================================================ */
+function openEditor(image) {
+  es.img             = image;
+  es.zoom            = 1;
+  es.offX            = 0;
+  es.offY            = 0;
+  es.scaleX          = 1;
+  es.scaleY          = 1;
+  es.dragging        = false;
+  es.backgroundColor = null; // reset background colour for each new image
+
+  syncSliders();
+  modal.style.display = 'flex';
+  drawCanvas();
+
+  // Capture the virgin state 80 ms after first draw
+  // (gives the browser time to composite the canvas)
+  setTimeout(() => {
+    es.originalURL = canvas.toDataURL('image/png');
+    console.log('[editor] Original snapshot saved');
+  }, 80);
+}
+
+/* ============================================================
+   EDITOR — confirmCrop
+   Renders a clean frame (no overlay) then crops 256×256 from
+   the centre region (72,72 → 328,328) and sends to gallery.
+   ============================================================ */
+function confirmCrop() {
+  // 1) Render image without the guide overlay so it is never baked in
+  drawScene();
+
+  // 2) Capture the 256×256 centre crop
+  const out = document.createElement('canvas');
+  out.width  = 256;
+  out.height = 256;
+  out.getContext('2d').drawImage(canvas, 72, 72, 256, 256, 0, 0, 256, 256);
+
+  // 3) Restore full display (scene + overlay)
+  drawCanvas();
+
+  addTextureFromSrc(out.toDataURL('image/png'));
+  closeModal();
+  showToast('Textura adicionada à galeria!');
+}
+
+/* ============================================================
+   EDITOR — aiRemoveBg
+   Sends the current canvas contents to the AI model.
+   After the result arrives, updates es.img so subsequent
+   redraws (drag, zoom, transforms) use the new image.
+   ============================================================ */
+async function aiRemoveBg() {
+  if (typeof window.removeBackground !== 'function') {
+    showToast('IA não carregada ainda. Aguarde e tente novamente.', 'error');
+    return;
+  }
+  console.log('[editor] aiRemoveBg — start');
+  aiLoading.classList.add('visible');
+  try {
+    // ── Step 1: draw es.img at NATIVE resolution into an offscreen canvas.
+    // We never read from the display canvas (which is 400px and already scaled).
+    const natW = es.img.naturalWidth  || es.img.width  || 400;
+    const natH = es.img.naturalHeight || es.img.height || 400;
+
+    // ── Step 2: upscale 2× before sending to the AI model.
+    // More pixels → the model keeps fine edge detail; we downscale after.
+    const SCALE  = 2;
+    const upW    = natW * SCALE;
+    const upH    = natH * SCALE;
+    const upCvs  = document.createElement('canvas');
+    upCvs.width  = upW;
+    upCvs.height = upH;
+    const upCtx  = upCvs.getContext('2d');
+    upCtx.imageSmoothingEnabled = true;
+    upCtx.imageSmoothingQuality = 'high';
+    upCtx.drawImage(es.img, 0, 0, upW, upH);
+
+    // Single PNG encode for the AI — no extra round-trips
+    const srcBlob = await new Promise(res => upCvs.toBlob(res, 'image/png'));
+
+    // ── Step 3: AI inference
+    const resultBlob = await window.removeBackground(srcBlob);
+
+    // ── Step 4: decode via ImageBitmap (no DataURL decode, maximum fidelity)
+    const bitmap = await createImageBitmap(resultBlob);
+
+    // ── Step 5: downscale back to native resolution on an offscreen canvas.
+    // Downsampling from 2× preserves more detail than working at 1× directly.
+    const outCvs  = document.createElement('canvas');
+    outCvs.width  = natW;
+    outCvs.height = natH;
+    const outCtx  = outCvs.getContext('2d');
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = 'high';
+    outCtx.drawImage(bitmap, 0, 0, natW, natH);
+    bitmap.close(); // release GPU memory immediately
+
+    // ── Step 6: wrap in HTMLImageElement for the draw pipeline
+    // (one final PNG encode — unavoidable since es.img must be drawable)
+    const newImg = new Image();
+    await new Promise((resolve, reject) => {
+      newImg.onload  = resolve;
+      newImg.onerror = reject;
+      newImg.src = outCvs.toDataURL('image/png');
+    });
+
+    // ── Step 7: commit to state
+    es.img   = newImg;
+    es.zoom  = 1; es.scaleX = 1; es.scaleY = 1; es.offX = 0; es.offY = 0;
+    syncSliders();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    drawCanvas();
+    console.log(`[editor] aiRemoveBg — done (upscaled ${upW}×${upH} → AI → ${natW}×${natH})`);
+    showToast('Fundo removido com sucesso!');
+  } catch (err) {
+    console.error('[editor] aiRemoveBg error:', err);
+    showToast('Erro na remoção de fundo com IA', 'error');
+  } finally {
+    aiLoading.classList.remove('visible');
+  }
+}
+
+/* ============================================================
+   EDITOR — applyBg
+   Stores the chosen colour in es.backgroundColor so drawScene()
+   fills it behind the image on every future redraw.
+   NEVER reads from the display canvas.
+   NEVER modifies zoom / scaleX / scaleY / offX / offY.
+   ============================================================ */
+function applyBg() {
+  const color = document.getElementById('bgColor').value;
+  // Persist colour in state — drawScene() reads it on every call
+  es.backgroundColor = color;
+  // Redraw with the new background, keeping all transforms intact
+  drawCanvas();
+  console.log(`[editor] applyBg — color set to ${color}, transforms preserved`);
+  showToast('Cor de fundo aplicada!');
+}
+
+/* ============================================================
+   EDITOR — resetImage
+   Restores the original snapshot and resets all transforms.
+   Does NOT touch canvas events (they are permanent).
+   ============================================================ */
+function resetImage() {
+  if (!es.originalURL) {
+    showToast('Nenhuma imagem original para restaurar.', 'error');
+    return;
+  }
+  console.log('[editor] resetImage — restoring original snapshot');
+  const img = new Image();
+  img.onload = () => {
+    es.img             = img;
+    es.zoom            = 1;
+    es.scaleX          = 1;
+    es.scaleY          = 1;
+    es.offX            = 0;
+    es.offY            = 0;
+    es.dragging        = false;
+    es.backgroundColor = null; // clear background colour on reset
+    syncSliders();
+    drawCanvas();
+    console.log('[editor] resetImage — complete, events still active');
+    showToast('Imagem resetada!');
+  };
+  img.src = es.originalURL;
+}
+
+/* ============================================================
+   EDITOR — closeModal
+   Hides the modal and clears state.
+   Canvas events remain registered — they just have no image
+   to act on until the editor is opened again.
+   ============================================================ */
+function closeModal() {
+  modal.style.display = 'none';
+  es.img             = null;
+  es.originalURL     = null;
+  es.zoom            = 1;
+  es.scaleX          = 1;
+  es.scaleY          = 1;
+  es.offX            = 0;
+  es.offY            = 0;
+  es.dragging        = false;
+  es.backgroundColor = null;
+  console.log('[editor] Modal closed — state cleared, events still active');
+}
+
+/* ============================================================
+   GALLERY — Add Texture
+   ============================================================ */
+function addTextureFromSrc(src, pathHint = '') {
+  // Remove placeholder text if present
+  const placeholder = gallery.querySelector('p');
+  if (placeholder) placeholder.remove();
+
+  const guessed = guessBlockName(pathHint);
+
+  // Build item element
+  const div    = document.createElement('div');
+  div.className = 'item';
+
+  // Image
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = 'Textura';
+
+  // ── Search input above the select ─────────────────────────
+  const searchWrap = document.createElement('div');
+  searchWrap.style.cssText = 'position:relative;width:100%;margin-top:4px;';
+
+  const searchInp = document.createElement('input');
+  searchInp.type        = 'text';
+  searchInp.placeholder = '🔍 Buscar bloco...';
+  searchInp.style.cssText = [
+    'width:100%', 'padding:6px 10px', 'border-radius:8px',
+    'border:1px solid rgba(255,255,255,0.1)', 'background:#0f172a',
+    'color:#e6edf3', 'font-size:11px', 'font-family:JetBrains Mono,monospace',
+    'outline:none', 'box-sizing:border-box', 'margin:0',
+  ].join(';');
+  searchWrap.appendChild(searchInp);
+
+  // ── Select with all blocks ─────────────────────────────────
+  const sel = document.createElement('select');
+  sel.style.cssText = 'margin-top:4px;font-size:11px;font-family:JetBrains Mono,monospace;';
+
+  // Helper: populate options from a filtered list
+  function populateSelect(filter) {
+    sel.innerHTML = '';
+    const filtered = blocks.filter(b => b.includes(filter.toLowerCase().trim()));
+    if (!filtered.length) {
+      const op = document.createElement('option');
+      op.disabled = true;
+      op.textContent = '— Nenhum bloco encontrado —';
+      sel.appendChild(op);
+      return;
+    }
+    filtered.forEach(b => {
+      const op = document.createElement('option');
+      op.value = b;
+      op.textContent = b;
+      if (b === guessed) op.selected = true;
+      sel.appendChild(op);
+    });
+    // If guessed is not in filtered, select first
+    if (!filtered.includes(guessed)) sel.value = filtered[0];
+  }
+
+  populateSelect(''); // initial full list
+
+  searchInp.addEventListener('input', () => {
+    populateSelect(searchInp.value);
+    colorBar.style.background = sel.value ? getColor(sel.value) : '#888';
+  });
+
+  // ── Color preview bar ──────────────────────────────────────
+  const colorBar = document.createElement('div');
+  colorBar.className = 'color-box';
+  colorBar.style.background = getColor(guessed);
+  sel.onchange = () => { colorBar.style.background = getColor(sel.value); };
+
+  // ── Action buttons ─────────────────────────────────────────
+  const actions = document.createElement('div');
+  actions.className = 'item-actions';
+
+  const editBtn = document.createElement('button');
+  editBtn.textContent = '✏️ Editar';
+  editBtn.className = 'btn-edit';
+  editBtn.onclick = () => {
+    const editImg = new Image();
+    editImg.onload = () => openEditor(editImg);
+    editImg.src = img.src;
+  };
+
+  const removeBtn = document.createElement('button');
+  removeBtn.textContent = '🗑️';
+  removeBtn.className = 'btn-remove';
+  removeBtn.title = 'Remover textura';
+  removeBtn.onclick = () => {
+    div.remove();
+    textures = textures.filter(t => t.select !== sel);
+    updateTextureCount();
+    if (!gallery.children.length) {
+      gallery.innerHTML = '<p style="color:var(--text-dim);font-size:13px;padding:10px 0;">Nenhuma textura adicionada ainda.</p>';
+    }
+  };
+
+  actions.appendChild(editBtn);
+  actions.appendChild(removeBtn);
+
+  div.append(img, searchWrap, sel, colorBar, actions);
+  gallery.appendChild(div);
+
+  textures.push({ src, select: sel });
+  updateTextureCount();
+
+  // Real progress: (total textures so far) mapped to 10-90 range during batch loading
+  const pct = Math.min(90, 10 + textures.length * 5);
+  updateProgress(pct, `${textures.length} textura(s) carregada(s)`);
+}
+
+function updateTextureCount() {
+  document.getElementById('textureCount').textContent = textures.length;
+}
+
+/* ============================================================
+   EXPORT — Generate Minecraft Resource Pack
+   ============================================================ */
+async function generatePack() {
+  if (textures.length === 0) {
+    showToast('Adicione pelo menos uma textura antes de exportar!', 'error');
+    return;
+  }
+
+  updateProgress(40, 'Criando resource pack...');
+
+  const zip    = new JSZip();
+  const folder = zip.folder('assets/minecraft/textures/block');
+
+  // Add texture files
+  textures.forEach(t => {
+    const base64 = t.src.split(',')[1];
+    const name   = t.select.value;
+    folder.file(name + '.png', base64, { base64: true });
+  });
+
+  // pack.mcmeta
+  const mcmeta = {
+    pack: {
+      pack_format: parseInt(document.getElementById('version').value),
+      description: document.getElementById('packDesc').value || 'Pack criado com LeafTeam Studio PRO'
+    }
+  };
+  zip.file('pack.mcmeta', JSON.stringify(mcmeta, null, 2));
+
+  // pack.png (icon)
+  if (packIconBase64) {
+    zip.file('pack.png', packIconBase64, { base64: true });
+  } else {
+    // Generate a default green icon
+    const defaultIcon = generateDefaultIcon();
+    zip.file('pack.png', defaultIcon.split(',')[1], { base64: true });
+  }
+
+  updateProgress(80, 'Comprimindo...');
+
+  try {
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (document.getElementById('packName').value || 'leafteam_pro') + '.zip';
+    a.click();
+    updateProgress(100, 'Exportação concluída!');
+    showToast(`Resource pack exportado com ${textures.length} textura(s)!`);
+  } catch (err) {
+    console.error(err);
+    showToast('Erro ao gerar o ZIP', 'error');
+    updateProgress(0, 'Erro na exportação');
+  }
+}
+
+/* ============================================================
+   GENERATE DEFAULT ICON (64×64)
+   ============================================================ */
+function generateDefaultIcon() {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const t = c.getContext('2d');
+  const g = t.createLinearGradient(0, 0, 64, 64);
+  g.addColorStop(0, '#22c55e');
+ ... (4 KB restante(s))
